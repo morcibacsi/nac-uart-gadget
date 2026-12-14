@@ -16,7 +16,7 @@ The shell is only running while the exploit is active, if you want persistent ac
 
 Apparenty on Wave 4 units it only works on the USB No 4 connector - marked with d on the picture below.
 
-[![Wave 4 ports](images/IMG_20201030_141737.jpg)
+![Wave 4 ports](images/IMG_20201030_141737.jpg)
 
 ## Supported devices
 
