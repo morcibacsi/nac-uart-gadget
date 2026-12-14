@@ -23,42 +23,21 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
 pico_sdk_init()
 
-# --- payload selection ---
-# Pass -DPAYLOAD=sed (or cfg, both, reboot, telnet, splash) to pick a
-# payload from payloads/.  Pass -DPAYLOAD_FILE=/abs/path for a custom blob.
-set(PAYLOAD "sed" CACHE STRING "Payload name from payloads/ (or set PAYLOAD_FILE)")
-set(PAYLOAD_FILE "" CACHE FILEPATH "Override: absolute path to a blob file")
-
-if (PAYLOAD_FILE)
-    set(_BLOB "${PAYLOAD_FILE}")
-else ()
-    set(_BLOB "${CMAKE_CURRENT_SOURCE_DIR}/payloads/${PAYLOAD}")
-endif ()
-
-message(STATUS "Using payload: ${PAYLOAD}")
-
-if (NOT EXISTS "${_BLOB}")
-    message(FATAL_ERROR "Payload blob not found: ${_BLOB}\n"
-            "  Available: reboot, sed, cfg, both, telnet, splash\n"
-            "  cmake -DPAYLOAD=sed ..")
-endif ()
-
-set(PAYLOAD_HEADER "${CMAKE_CURRENT_BINARY_DIR}/payload.h")
-
-find_package(Python3 COMPONENTS Interpreter REQUIRED)
-add_custom_command(
-        OUTPUT  "${PAYLOAD_HEADER}"
-        COMMAND ${Python3_EXECUTABLE}
-                "${CMAKE_CURRENT_SOURCE_DIR}/convert_payload.py"
-                "${_BLOB}" "${PAYLOAD_HEADER}"
-        DEPENDS "${_BLOB}" "${CMAKE_CURRENT_SOURCE_DIR}/convert_payload.py"
-        COMMENT "Converting payload '${PAYLOAD}' -> payload.h"
-)
+# --- helper addresses (call_usermodehelper per kernel build) ---
+# Override with -DHELPER_17=0x... etc. if your unit differs.
+set(HELPER_17 "0x40037f64u" CACHE STRING "Helper addr: 3.10.17-rt12 (Wave 2 / AIO Wave 1)")
+set(HELPER_53 "0x8003e7c0u" CACHE STRING "Helper addr: 3.10.53-rt56 (Wave 3/4 / AIO Wave 2)")
+set(HELPER_W1 "0x40037f64u" CACHE STRING "Helper addr: Wave 1 (3.10.17-rt12 mcount build)")
 
 # --- firmware ---
-add_executable(nac-uart-gadget main.c "${PAYLOAD_HEADER}")
-target_include_directories(nac-uart-gadget PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+add_executable(nac-uart-gadget main.c nac_builder.c)
+target_include_directories(nac-uart-gadget PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(nac-uart-gadget pico_stdlib hardware_irq hardware_resets)
+target_compile_definitions(nac-uart-gadget PRIVATE
+    HELPER_17=${HELPER_17}
+    HELPER_53=${HELPER_53}
+    HELPER_W1=${HELPER_W1}
+)
 
 # UART debug output (USB port is the attack interface, not stdio)
 pico_enable_stdio_usb(nac-uart-gadget 0)
