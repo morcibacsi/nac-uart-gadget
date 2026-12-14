@@ -12,6 +12,12 @@ It enables passwordless root access on the NAC, and starts a shell on TCP port 3
 
 The shell is only running while the exploit is active, if you want persistent access, you can use my [PSA NAC toolbox][psa-nac-toolbox] to install SSH, run commands, install addons and more. All you need is to have your PC and the NAC on the same network.
 
+## Limitation
+
+Apparenty on Wave 4 units it only works on the USB No 4 connector - marked with d on the picture below.
+
+[![Wave 4 ports](images/IMG_20201030_141737.jpg)
+
 ## Supported devices
 
 - NAC Wave 4 units (all firmware versions)
